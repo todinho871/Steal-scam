@@ -1,0 +1,216 @@
+-- ⚠️ Delta Script: Key System + Fixed Side Menu (with button functions)
+-- by ChatGPT
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+
+local parent = (type(gethui) == "function" and gethui()) or game:GetService("CoreGui")
+
+-- ======== MAIN GUI =========
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "KeySystem"
+screenGui.Parent = parent
+
+-- ======== KEY FRAME =========
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0, 300, 0, 180)
+keyFrame.Position = UDim2.new(0.5, -150, 0.5, -90)
+keyFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+keyFrame.BorderSizePixel = 0
+keyFrame.Visible = true
+keyFrame.Parent = screenGui
+Instance.new("UICorner", keyFrame).CornerRadius = UDim.new(0, 12)
+
+local title = Instance.new("TextLabel", keyFrame)
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.Text = "🔑 Key System"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+
+local keyBox = Instance.new("TextBox", keyFrame)
+keyBox.Size = UDim2.new(0.8, 0, 0, 35)
+keyBox.Position = UDim2.new(0.1, 0, 0.3, 0)
+keyBox.PlaceholderText = "Enter your Key"
+keyBox.Text = ""
+keyBox.Font = Enum.Font.Gotham
+keyBox.TextSize = 16
+keyBox.BackgroundColor3 = Color3.fromRGB(40,40,40)
+keyBox.TextColor3 = Color3.fromRGB(255,255,255)
+Instance.new("UICorner", keyBox).CornerRadius = UDim.new(0, 8)
+
+-- Send Key Button
+local sendButton = Instance.new("TextButton", keyFrame)
+sendButton.Size = UDim2.new(0.35, 0, 0, 30)
+sendButton.Position = UDim2.new(0.1, 0, 0.65, 0)
+sendButton.Text = "Send Key"
+sendButton.Font = Enum.Font.GothamBold
+sendButton.TextSize = 14
+sendButton.TextColor3 = Color3.fromRGB(255,255,255)
+sendButton.BackgroundColor3 = Color3.fromRGB(0, 150, 80)
+Instance.new("UICorner", sendButton).CornerRadius = UDim.new(0, 8)
+
+-- Copy Link Button
+local copyButton = Instance.new("TextButton", keyFrame)
+copyButton.Size = UDim2.new(0.35, 0, 0, 30)
+copyButton.Position = UDim2.new(0.55, 0, 0.65, 0)
+copyButton.Text = "Copy Link"
+copyButton.Font = Enum.Font.GothamBold
+copyButton.TextSize = 14
+copyButton.TextColor3 = Color3.fromRGB(255,255,255)
+copyButton.BackgroundColor3 = Color3.fromRGB(0, 120, 200)
+Instance.new("UICorner", copyButton).CornerRadius = UDim.new(0, 8)
+
+-- ======== SIDE MENU (4 buttons) =========
+local menuFrame = Instance.new("Frame")
+menuFrame.Size = UDim2.new(0, 180, 0, 260)
+menuFrame.Position = UDim2.new(1, -200, 0.5, -130) -- right corner
+menuFrame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+menuFrame.BorderSizePixel = 0
+menuFrame.Visible = false
+menuFrame.Parent = screenGui
+Instance.new("UICorner", menuFrame).CornerRadius = UDim.new(0, 15)
+
+local UIListLayout = Instance.new("UIListLayout", menuFrame)
+UIListLayout.Padding = UDim.new(0, 10)
+UIListLayout.FillDirection = Enum.FillDirection.Vertical
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+UIListLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+
+local UIPadding = Instance.new("UIPadding", menuFrame)
+UIPadding.PaddingTop = UDim.new(0, 15)
+
+-- Create buttons
+local buttonsInfo = {
+    {text = "Pull Location", color = Color3.fromRGB(0, 120, 255)},   -- Blue
+    {text = "Save Location", color = Color3.fromRGB(220, 50, 50)},  -- Red
+    {text = "ESP Players", color = Color3.fromRGB(255, 200, 0)},    -- Yellow
+    {text = "Green Button", color = Color3.fromRGB(0, 200, 100)},   -- Green
+}
+
+local buttons = {}
+for _, info in ipairs(buttonsInfo) do
+    local button = Instance.new("TextButton", menuFrame)
+    button.Size = UDim2.new(0.8, 0, 0, 45)
+    button.Text = info.text
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 16
+    button.TextColor3 = Color3.fromRGB(255,255,255)
+    button.BackgroundColor3 = info.color
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 12)
+    table.insert(buttons, button)
+end
+
+-- ======== FUNCTIONS =========
+local CorrectKey = "xsae" -- 🔑 Correct key
+local LinkKey = "https://shre.ink/KEYSYSTEM" -- 🌐 Key link
+
+local savedLocation = nil
+local espEnabled = false
+local espObjects = {}
+
+-- Copy link with feedback
+copyButton.MouseButton1Click:Connect(function()
+    setclipboard(LinkKey)
+    
+    -- Temporary feedback
+    local feedback = Instance.new("TextLabel")
+    feedback.Size = UDim2.new(0.8, 0, 0, 25)
+    feedback.Position = UDim2.new(0.1, 0, 0.9, 0)
+    feedback.BackgroundTransparency = 0.5
+    feedback.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    feedback.TextColor3 = Color3.fromRGB(255, 255, 255)
+    feedback.Text = "Link copied! ✅"
+    feedback.Font = Enum.Font.GothamBold
+    feedback.TextSize = 14
+    feedback.Parent = keyFrame
+    Instance.new("UICorner", feedback).CornerRadius = UDim.new(0, 6)
+
+    delay(1.5, function()
+        feedback:Destroy()
+    end)
+end)
+
+-- Check Key
+sendButton.MouseButton1Click:Connect(function()
+    if string.lower(keyBox.Text) == string.lower(CorrectKey) then
+        keyFrame.Visible = false
+        menuFrame.Visible = true
+    else
+        keyBox.Text = ""
+        keyBox.PlaceholderText = "❌ Invalid Key"
+    end
+end)
+
+-- Blue Button → Pull to saved location
+buttons[1].MouseButton1Click:Connect(function()
+    if savedLocation and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        local hrp = LocalPlayer.Character.HumanoidRootPart
+
+        local connection
+        connection = RunService.Heartbeat:Connect(function(deltaTime)
+            if not hrp.Parent then
+                connection:Disconnect()
+                return
+            end
+
+            local direction = (savedLocation.Position - hrp.Position)
+            local distance = direction.Magnitude
+
+            if distance < 1 then
+                connection:Disconnect() -- reached destination
+            else
+                local speed = 100 -- adjust pull speed
+                hrp.CFrame = hrp.CFrame + direction.Unit * speed * deltaTime
+            end
+        end)
+    end
+end)
+
+-- Red Button → Save location
+buttons[2].MouseButton1Click:Connect(function()
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        savedLocation = LocalPlayer.Character.HumanoidRootPart.CFrame
+    end
+end)
+
+-- Yellow Button → ESP Players
+local function createESP(player)
+    if player == LocalPlayer then return end
+    local character = player.Character
+    if character and character:FindFirstChild("HumanoidRootPart") then
+        local box = Instance.new("BoxHandleAdornment")
+        box.Size = Vector3.new(4, 6, 1)
+        box.Color3 = Color3.fromRGB(255, 255, 0)
+        box.AlwaysOnTop = true
+        box.Adornee = character.HumanoidRootPart
+        box.ZIndex = 10
+        box.Parent = parent
+        espObjects[player] = box
+    end
+end
+
+local function removeESP(player)
+    if espObjects[player] then
+        espObjects[player]:Destroy()
+        espObjects[player] = nil
+    end
+end
+
+buttons[3].MouseButton1Click:Connect(function()
+    espEnabled = not espEnabled
+    if espEnabled then
+        for _, player in pairs(Players:GetPlayers()) do
+            createESP(player)
+        end
+        Players.PlayerAdded:Connect(createESP)
+        Players.PlayerRemoving:Connect(removeESP)
+    else
+        for _, obj in pairs(espObjects) do
+            obj:Destroy()
+        end
+        espObjects = {}
+    end
+end)
